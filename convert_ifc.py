@@ -871,7 +871,13 @@ def _flaeche_zerlegen(aussen, loecher):
                 _a89 = np.asarray(_r, dtype=float)
                 if len(_a89) >= 3:
                     _z89 = _a89.mean(axis=0)
-                    _a89 = _z89 + (_a89 - _z89) * 0.98
+                    # ★ v126 HOECHSTENS 1 mm JE SEITE. Die 2 % waren fuer Bohrungen gedacht; bei einem
+                    #   2,9 m grossen Ausschnitt (Pauls Betonbalkon: Untersicht mit umlaufender
+                    #   Wasserkehle) wurden daraus 29 mm je Seite - die Flaeche wuchs ueber die Kehle
+                    #   und deckte sie zu. Bis 100 mm Lochgroesse bleibt alles exakt wie bisher.
+                    _g126 = float(np.ptp(_a89, axis=0).max())
+                    _f126 = 0.98 if _g126 <= 100.0 else 1.0 - 2.0 / _g126
+                    _a89 = _z89 + (_a89 - _z89) * _f126
                     _l89.append(_a89.tolist())
                 else:
                     _l89.append(_r)
@@ -2702,7 +2708,7 @@ def main():
     html = html.replace('__PROJ_NAME__', args.model_name)
     # v105: die Konverter-Version in den Viewer schreiben, damit sie ohne bericht.txt
     #   nachschlagbar ist (im Quelltext nach KONVERTER_V suchen).
-    html = html.replace('__KONV__', 'V125')
+    html = html.replace('__KONV__', 'V126')
     # ★ Startzustand aus dem Plugin-Dialog (leer = Platzhalter bleibt = Standard)
     import json as _j70
     html = html.replace("JSON.parse('__ACHSEN__')", _j70.dumps(ACHSEN_ROH) if ACHSEN_ROH else "null")  # v70: rohes Array-Literal
@@ -2717,7 +2723,7 @@ def main():
     print('OK: ' + args.output + ' (%d KB)' % (os.path.getsize(args.output) // 1024))
     try:
         with open(os.path.join(os.path.dirname(args.output), 'bericht.txt'), 'w', encoding='utf-8') as bf:
-            bf.write('konverter=v125\nknick=breitenregel-26-8\nflaechen_gesamt=%d\nflaechen_leer=%d\nflaechen_unplanar_1mm=%d\ndoppelflaechen=%d\nteile_dicht=%d\nkoplanar_flaechen=%d\ndeckel_verworfen=%d\nlochdeckel=%d\n'
+            bf.write('konverter=v126\nknick=breitenregel-26-8\nflaechen_gesamt=%d\nflaechen_leer=%d\nflaechen_unplanar_1mm=%d\ndoppelflaechen=%d\nteile_dicht=%d\nkoplanar_flaechen=%d\ndeckel_verworfen=%d\nlochdeckel=%d\n'
                      % (_FLSTAT['gesamt'], _FLSTAT['leer'], _FLSTAT['unplanar'], _FLSTAT.get('doppel', 0), _FLSTAT.get('dicht', 0), _FLSTAT.get('koplanar', 0), _FLSTAT.get('deckel', 0), _FLSTAT.get('lochdeckel', 0)))
             bf.write('gew_profil_stahl=%.2f\ngew_profil_gelaender=%.2f\ngew_blech_stahl=%.2f\ngew_blech_gelaender=%.2f\ngew_nichtstahl_ausgeschlossen=%.2f\n'
                      % (_FLSTAT.get('gw_prof', 0.0), _FLSTAT.get('gw_prof_gel', 0.0), _FLSTAT.get('gw_blech', 0.0), _FLSTAT.get('gw_blech_gel', 0.0), _FLSTAT.get('gw_nichtstahl', 0.0)))
