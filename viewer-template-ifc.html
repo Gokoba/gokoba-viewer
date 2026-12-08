@@ -5827,9 +5827,8 @@ var GOKOBA_LAYER_ACI = {
       var ACHSEN=null;
       /* ★ Startzustand: FARBIG mit den nativen Layerfarben (keine RAL-Simulation,
          keine Graustufen) - nur die Schatten bleiben aus Tempogruenden aus. */
-      try{
-        var so=document.querySelector('.tbtn[data-shade="off"]'); if(so&&!so.classList.contains('active'))so.click();
-      }catch(x){}
+      /* v152 Pauls Vorgabe: Schatten sind beim Start IMMER an. Der fruehere Start-Klick auf AUS
+         ist deshalb entfallen - der Schalter links liest seinen Zustand weiter vom Knopf ab. */
       var GLAS='var(--gkbg)';
       var RAND='1px solid var(--gkln)';
       function mobil(){return panel.clientWidth<640;}
@@ -5846,7 +5845,7 @@ var GOKOBA_LAYER_ACI = {
       var ART_TITEL={profil:'Profil',kantprofil:'Kanttr\u00e4ger',blech:'Blech',kantblech:'Kantblech',
         gitterrost:'Gitterrost',gitterroststufe:'Gitterroststufe',schraube:'Schraube',
         kopfbolzen:'Kopfbolzen',anker:'Anker',sonderteil:'Sonderteil',beton:'Betonteil',sonstiges:'Bauteil'};
-      var GOKOBA_VORLAGE='VORLAGE_V151_STUFEN_TIEFE';
+      var GOKOBA_VORLAGE='VORLAGE_V152_ACHSEN_SCHATTEN_AN';
       /* v128: Auch die KONVERTER-Version steht jetzt im Viewer. Bisher liess sie sich nur in der
          bericht.txt nachschlagen, und genau daran ist die Fehlersuche mehrfach haengengeblieben.
          Im Quelltext nach KONVERTER_V suchen - dann ist beides mit einem Griff sichtbar. */
@@ -6786,6 +6785,11 @@ var GOKOBA_LAYER_ACI = {
           ab.classList.toggle('on',!!window.gkAchsAn);
         });
         ar.appendChild(ab); w.appendChild(at); w.appendChild(ar); /* v92 */
+        /* v152 Pauls Vorgabe: hat das Modell Achsen, sind sie beim Start IMMER eingeschaltet.
+           Es wird derselbe Klick ausgeloest wie von Hand - Zeichner und Schalterbild bleiben eins.
+           Die Verzoegerung liegt hinter dem Merken der Startansicht (400 ms), damit die Achsen
+           die Start-Einpassung des Modells nicht veraendern. */
+        if(hatA)setTimeout(function(){ try{ if(!window.gkAchsAn)ab.click(); }catch(e){} },650);
         /* v113 Pauls Aufraeumen: Schatten und Hintergrund wandern von der Kopfleiste hierher.
            Die alten Knoepfe bleiben unsichtbar im Dokument stehen und werden von hier aus
            angeklickt - so bleibt die gesamte bewaehrte Schalt-Logik unangetastet und es kann
